@@ -1,0 +1,297 @@
+---
+title: 'List routines'
+description: 'Retrieve a paginated list of workout routines with optional filters.'
+api: 'GET https://api.bodyworks.akshatjaiswal.me/api/v1/routines'
+---
+
+<Warning>
+  This endpoint is rate-limited to **20 requests per 15 minutes per IP address**. Exceeding this limit returns a `429 Too Many Requests` response.
+</Warning>
+
+## Query parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number to retrieve. Must be a positive integer.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="10">
+  Number of routines to return per page. Must be a positive integer.
+</ParamField>
+
+<ParamField query="goal" type="string">
+  Filter by main training goal. Exact match.
+
+  Examples: `Build Muscle`, `Lose Fat`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=main_goal` to discover all valid values.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Filter by workout type. Exact match.
+
+  Examples: `Full Body`, `Split`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=workout_type` to discover all valid values.
+</ParamField>
+
+<ParamField query="level" type="string">
+  Filter by training level. Exact match.
+
+  Examples: `Beginner`, `Intermediate`, `Advanced`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=level` to discover all valid values.
+</ParamField>
+
+<ParamField query="duration" type="string">
+  Filter by program duration. Exact match.
+
+  Examples: `4 weeks`, `8 weeks`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=duration` to discover all valid values.
+</ParamField>
+
+<ParamField query="days_per_week" type="string">
+  Filter by number of training days per week. Exact match.
+
+  Examples: `4`, `6`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=days_per_week` to discover all valid values.
+</ParamField>
+
+<ParamField query="time" type="string">
+  Filter by time per workout session. Exact match.
+
+  Examples: `30-60 minutes`, `60-75 minutes`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=duration` to discover all valid values.
+</ParamField>
+
+<ParamField query="equipment" type="string">
+  Filter by required equipment. Exact match.
+
+  Example: `Bodyweight`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=equipment` to discover all valid values.
+</ParamField>
+
+<ParamField query="gender" type="string">
+  Filter by target gender. Exact match.
+
+  Example: `Male & Female`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=gender` to discover all valid values.
+</ParamField>
+
+<ParamField query="category" type="string">
+  Filter routines where the category array contains this value. Exact match (has).
+
+  Example: `Workouts For Men`
+
+  Use the [Get Routine Filters](/api-reference/routines/filters) endpoint with `?filter=category` to discover all valid values.
+</ParamField>
+
+<ParamField query="search" type="string">
+  Full-text search across the `routine_title`, `routine_description`, and `workout_summary` fields, as well as `category`.
+
+  Example: `bodyweight muscle building`
+</ParamField>
+
+## Response
+
+<ResponseField name="totalRoutines" type="integer">
+  Total number of routines matching the applied filters, across all pages.
+</ResponseField>
+
+<ResponseField name="totalPages" type="integer">
+  Total number of pages based on the current `limit`.
+</ResponseField>
+
+<ResponseField name="count" type="integer">
+  Number of routines returned in this response.
+</ResponseField>
+
+<ResponseField name="offset" type="integer">
+  Zero-based index of the first result in this page.
+</ResponseField>
+
+<ResponseField name="limit" type="integer">
+  Maximum number of results per page as requested.
+</ResponseField>
+
+<ResponseField name="data" type="array">
+  Array of routine objects.
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="integer">
+      Numeric identifier of the routine.
+    </ResponseField>
+
+    <ResponseField name="category" type="string[]">
+      Tags describing the routine. Examples: `Workouts For Men`, `Muscle Building`, `Full Body`, `Bodyweight`, `At Home`.
+    </ResponseField>
+
+    <ResponseField name="routine" type="object">
+      The full routine content.
+
+      <Expandable title="properties">
+        <ResponseField name="routine_title" type="string">
+          Display title of the routine.
+        </ResponseField>
+
+        <ResponseField name="routine_description" type="string">
+          Long-form description of the routine.
+        </ResponseField>
+
+        <ResponseField name="routine_imageUrl" type="string">
+          URL of the routine cover image.
+        </ResponseField>
+
+        <ResponseField name="workout_summary" type="object">
+          Key training metadata for the routine. Object keys contain spaces.
+
+          <Expandable title="properties">
+            <ResponseField name="Main Goal" type="string">
+              Primary training objective. Example: `Build Muscle`.
+            </ResponseField>
+
+            <ResponseField name="Workout Type" type="string">
+              Training structure. Example: `Full Body`.
+            </ResponseField>
+
+            <ResponseField name="Training Level" type="string">
+              Required experience level. Example: `Beginner`.
+            </ResponseField>
+
+            <ResponseField name="Program Duration" type="string">
+              Length of the program. Example: `4 weeks`.
+            </ResponseField>
+
+            <ResponseField name="Days Per Week" type="string">
+              Number of training sessions per week. Example: `4`.
+            </ResponseField>
+
+            <ResponseField name="Time Per Workout" type="string">
+              Estimated duration per session. Example: `30-60 minutes`. May be `null`.
+            </ResponseField>
+
+            <ResponseField name="Equipment Required" type="string">
+              Equipment needed. Example: `Bodyweight`.
+            </ResponseField>
+
+            <ResponseField name="Target Gender" type="string">
+              Intended audience. Example: `Male & Female`.
+            </ResponseField>
+          </Expandable>
+        </ResponseField>
+
+        <ResponseField name="workout_plan" type="array">
+          Ordered list of workout blocks that make up the program.
+
+          <Expandable title="properties">
+            <ResponseField name="heading" type="string">
+              Label for this block of the plan. Example: `Complex 1`.
+            </ResponseField>
+
+            <ResponseField name="day_plan" type="string">
+              HTML table markup containing the exercises, sets, reps, and rest periods for this block.
+            </ResponseField>
+          </Expandable>
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Fetch first page
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines?page=1&limit=10"
+```
+
+```bash Filter by goal and level
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines?goal=Build+Muscle&level=Beginner"
+```
+
+```bash Search routines
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines?search=bodyweight"
+```
+
+</CodeGroup>
+
+<ResponseExample>
+
+```json 200
+{
+  "totalRoutines": 604,
+  "totalPages": 302,
+  "count": 2,
+  "offset": 0,
+  "limit": 10,
+  "data": [
+    {
+      "category": [
+        "Workouts For Men",
+        "Muscle Building",
+        "Full Body",
+        "Bodyweight",
+        "At Home"
+      ],
+      "routine": {
+        "routine_title": "Body Like A God: A Complete Bodyweight Muscle Building Plan",
+        "routine_description": "No equipment or gym? No problem. Build muscle at home with this classic bodyweight training system.",
+        "routine_imageUrl": "api.bodyworks.akshatjaiswal.me/assets/routine/1.webp",
+        "workout_summary": {
+          "Main Goal": "Build Muscle",
+          "Workout Type": "Full Body",
+          "Training Level": "Beginner",
+          "Program Duration": "4 weeks",
+          "Days Per Week": "4",
+          "Time Per Workout": "30-60 minutes",
+          "Equipment Required": "Bodyweight",
+          "Target Gender": "Male & Female"
+        },
+        "workout_plan": [
+          {
+            "heading": "Complex 1",
+            "day_plan": "<table>...</table>"
+          }
+        ]
+      },
+      "id": 1
+    }
+  ]
+}
+```
+
+```json 400 — invalid offset
+{
+  "message": "Offset must be a non-negative integer."
+}
+```
+
+```json 400 — invalid limit
+{
+  "message": "Limit must be a positive integer."
+}
+```
+
+```json 500
+{
+  "message": "Failed to fetch routines. Please try again later."
+}
+```
+
+</ResponseExample>
+
+## Error responses
+
+| Status | Message | Cause |
+|--------|---------|-------|
+| `400` | `Offset must be a non-negative integer.` | Calculated offset is less than 0. |
+| `400` | `Limit must be a positive integer.` | `limit` is zero, negative, or non-numeric. |
+| `500` | `Failed to fetch routines. Please try again later.` | Unexpected server error. |

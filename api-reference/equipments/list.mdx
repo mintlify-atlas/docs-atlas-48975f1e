@@ -1,0 +1,100 @@
+---
+title: 'List Equipment Types'
+description: 'Returns all equipment type categories available in the Body Works API. Use these values to filter exercises by equipment.'
+api: 'GET https://api.bodyworks.akshatjaiswal.me/api/v1/equipments'
+---
+
+Returns all equipment type categories used to classify exercises. The `equipment` values from this response are the valid inputs for the `equipment` filter in the exercises endpoint.
+
+<Tip>
+  Fetch this endpoint once and cache the results. Equipment categories change infrequently, so there is no need to request them on every page load.
+</Tip>
+
+## Request
+
+This endpoint takes no parameters.
+
+## Response
+
+<ResponseField name="totalEquipments" type="number" required>
+  Total number of equipment type categories in the database.
+</ResponseField>
+
+<ResponseField name="data" type="object[]" required>
+  Array of equipment type category objects.
+
+  <Expandable title="properties">
+    <ResponseField name="equipment" type="string" required>
+      Name of the equipment type. Use this value as the `equipment` filter when querying the exercises endpoint.
+    </ResponseField>
+
+    <ResponseField name="imageUrl" type="string" required>
+      URL of the representative image for this equipment type.
+    </ResponseField>
+
+    <ResponseField name="exerciseCount" type="number" required>
+      Number of exercises that use this equipment type.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  Pass the `equipment` string (for example, `"body weight"` or `"leverage machine"`) directly as the filter value when requesting exercises. Values are lowercase and may contain spaces.
+</Note>
+
+## Rate limits
+
+This endpoint uses the general rate limiter: **20,000 requests per 15 minutes** per IP address.
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url https://api.bodyworks.akshatjaiswal.me/api/v1/equipments
+```
+
+```javascript JavaScript
+const response = await fetch(
+  'https://api.bodyworks.akshatjaiswal.me/api/v1/equipments'
+);
+const data = await response.json();
+console.log(data.totalEquipments, data.data);
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    'https://api.bodyworks.akshatjaiswal.me/api/v1/equipments'
+)
+data = response.json()
+print(data['totalEquipments'], data['data'])
+```
+
+</CodeGroup>
+
+## Example response
+
+```json 200
+{
+  "totalEquipments": 28,
+  "data": [
+    {
+      "imageUrl": "localhost:8000/assets/category-images/equipment-images/body-weight.webp",
+      "equipment": "body weight",
+      "exerciseCount": 315
+    },
+    {
+      "imageUrl": "localhost:8000/assets/category-images/equipment-images/leverage-machine.webp",
+      "equipment": "leverage machine",
+      "exerciseCount": 83
+    }
+  ]
+}
+```
+
+```json 500
+{
+  "message": "Failed to fetch equipments. Please try again later."
+}
+```

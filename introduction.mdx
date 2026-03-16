@@ -1,0 +1,94 @@
+---
+title: Introduction
+description: Comprehensive fitness data API for exercises, body parts, muscles, equipment, and workout routines.
+---
+
+# Body Works API
+
+The Body Works API provides structured, queryable fitness data to power your health and workout applications. Access thousands of exercises with detailed instructions, images, and videos, plus hundreds of curated workout routines.
+
+**Base URL:** `https://api.bodyworks.akshatjaiswal.me/api/v1`
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Make your first API request in minutes
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/overview">
+    Explore every endpoint with full request/response details
+  </Card>
+  <Card title="Filtering Guide" icon="filter" href="/guides/filtering">
+    Learn how to filter exercises and routines effectively
+  </Card>
+  <Card title="Rate Limits" icon="gauge" href="/guides/rate-limiting">
+    Understand request limits and best practices
+  </Card>
+</CardGroup>
+
+## What you can build
+
+The Body Works API is designed for fitness application developers who need reliable, structured exercise and routine data without managing a database.
+
+<CardGroup cols={3}>
+  <Card title="Workout apps" icon="dumbbell">
+    Build guided workout apps with exercise instructions and media
+  </Card>
+  <Card title="Fitness trackers" icon="chart-line">
+    Power exercise logging with searchable exercise data
+  </Card>
+  <Card title="Routine planners" icon="calendar">
+    Let users browse and follow curated training routines
+  </Card>
+</CardGroup>
+
+## Data coverage
+
+| Resource | Count | Filterable by |
+|---|---|---|
+| Exercises | 1,500+ | Body part, target muscle, equipment, keyword |
+| Workout routines | 600+ | Goal, type, level, duration, days/week, gender |
+| Body parts | 10 | — |
+| Target muscles | 19 | — |
+| Equipment types | 28 | — |
+
+## Key features
+
+- **Rich exercise data** — Each exercise includes a name, body part, target muscle, equipment, worked muscles, instructional blog content, images, animated GIFs, and YouTube video links
+- **Workout routines** — Curated multi-week training programs with daily exercise plans, sets, and reps
+- **Powerful filtering** — Filter exercises and routines by multiple dimensions simultaneously
+- **Full-text search** — Search exercises and routines by any relevant term
+- **Pagination** — All list endpoints support `page` and `limit` parameters
+- **Rate limiting** — Sensible limits protect API stability for all consumers
+- **CORS support** — Cross-origin requests supported for browser-based apps
+
+## Authentication
+
+The Body Works API is currently open — no API key or authentication token is required. Simply make HTTP GET requests to the base URL endpoints.
+
+<Info>
+  All endpoints are read-only GET requests. No write operations are available through the public API.
+</Info>
+
+## Available endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/exercises` | List and filter exercises |
+| `GET` | `/exercises/:id` | Get a single exercise by ID |
+| `GET` | `/bodyParts` | List all body parts |
+| `GET` | `/targetMuscles` | List all target muscles |
+| `GET` | `/equipments` | List all equipment types |
+| `GET` | `/routines` | List and filter workout routines |
+| `GET` | `/routines/:id` | Get a single routine by ID |
+| `GET` | `/routines/filters` | Get available routine filter values |
+| `GET` | `/health` | API health check |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Make your first request" icon="play" href="/quickstart">
+    Follow the quickstart guide to fetch exercises in under a minute
+  </Card>
+  <Card title="Browse the API reference" icon="book" href="/api-reference/overview">
+    See full parameter and response documentation for every endpoint
+  </Card>
+</CardGroup>

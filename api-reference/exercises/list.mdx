@@ -1,0 +1,170 @@
+---
+title: List exercises
+description: Retrieve a paginated, filterable list of exercises from the Body Works catalogue.
+api: GET https://api.bodyworks.akshatjaiswal.me/api/v1/exercises
+---
+
+Returns a paginated list of exercises. You can narrow results using filter parameters for body part, target muscle, and equipment, or run a full-text search across all exercise fields.
+
+## Query parameters
+
+<ParamField query="limit" type="integer" default="10">
+  Number of exercises to return per page. Must be a positive integer.
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number to retrieve. The offset is calculated as `(page - 1) * limit`. Must result in a non-negative offset.
+</ParamField>
+
+<ParamField query="equipment" type="string">
+  Case-insensitive substring filter on the `equipment` field. For example, `equipment=barbell` matches any exercise whose equipment contains "barbell".
+</ParamField>
+
+<ParamField query="target" type="string">
+  Case-insensitive substring filter on the `target` field (primary target muscle). For example, `target=abs`.
+</ParamField>
+
+<ParamField query="bodyPart" type="string">
+  Case-insensitive substring filter on the `bodyPart` field. For example, `bodyPart=waist`.
+</ParamField>
+
+<ParamField query="search" type="string">
+  Full-text search across `name`, `title`, `target`, `muscles worked`, `bodyPart`, `equipment`, `blog`, and `keywords`. Returns any exercise where at least one of these fields contains the search string.
+</ParamField>
+
+## Response
+
+<ResponseField name="totalExercises" type="integer" required>
+  Total number of exercises matching the query across all pages.
+</ResponseField>
+
+<ResponseField name="totalPages" type="integer" required>
+  Total number of pages given the current `limit`.
+</ResponseField>
+
+<ResponseField name="count" type="integer" required>
+  Number of exercises returned in this response (may be less than `limit` on the last page).
+</ResponseField>
+
+<ResponseField name="page" type="integer" required>
+  Current page number.
+</ResponseField>
+
+<ResponseField name="limit" type="integer" required>
+  Maximum number of results per page as requested.
+</ResponseField>
+
+<ResponseField name="data" type="object[]" required>
+  Array of exercise objects.
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="string" required>
+      Four-character zero-padded identifier, e.g. `"0001"`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string" required>
+      Lowercase canonical name of the exercise, e.g. `"3/4 sit-up"`.
+    </ResponseField>
+
+    <ResponseField name="title" type="string" required>
+      Display name of the exercise, e.g. `"3/4 Sit-Up"`.
+    </ResponseField>
+
+    <ResponseField name="target" type="string" required>
+      Primary target muscle group, e.g. `"abs"`.
+    </ResponseField>
+
+    <ResponseField name="muscles worked" type="string" required>
+      Markdown-formatted list of muscles engaged during the exercise.
+    </ResponseField>
+
+    <ResponseField name="bodyPart" type="string" required>
+      Body part category, e.g. `"waist"`.
+    </ResponseField>
+
+    <ResponseField name="equipment" type="string" required>
+      Equipment required, e.g. `"body weight"`. Returns `"body weight"` for exercises with no equipment.
+    </ResponseField>
+
+    <ResponseField name="blog" type="string" required>
+      Markdown-formatted instructional content covering exercise description, form, benefits, and tips.
+    </ResponseField>
+
+    <ResponseField name="images" type="string[]" required>
+      URLs of static demonstration images. Paths are relative to the API host, e.g. `"api.bodyworks.akshatjaiswal.me/assets/images/0001/1.jpeg"`.
+    </ResponseField>
+
+    <ResponseField name="gifUrl" type="string" required>
+      URL of the animated GIF demonstrating the exercise movement.
+    </ResponseField>
+
+    <ResponseField name="videos" type="string[]" required>
+      YouTube video URLs demonstrating the exercise.
+    </ResponseField>
+
+    <ResponseField name="keywords" type="string[]" required>
+      Search keywords associated with the exercise.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.bodyworks.akshatjaiswal.me/api/v1/exercises?limit=2&page=1&bodyPart=waist"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  'https://api.bodyworks.akshatjaiswal.me/api/v1/exercises?limit=2&page=1&bodyPart=waist'
+);
+const data = await response.json();
+console.log(data);
+```
+
+</CodeGroup>
+
+**Example response:**
+
+```json
+{
+  "totalExercises": 38,
+  "totalPages": 19,
+  "count": 2,
+  "page": 1,
+  "limit": 2,
+  "data": [
+    {
+      "id": "0001",
+      "name": "3/4 sit-up",
+      "title": "3/4 Sit-Up",
+      "target": "abs",
+      "muscles worked": "- Rectus abdominis (six-pack muscles)\n- Hip flexors\n- Lower back muscles\n",
+      "bodyPart": "waist",
+      "equipment": "body weight",
+      "blog": "# 3/4 Sit-Up\n\n## Description\n...",
+      "images": [
+        "api.bodyworks.akshatjaiswal.me/assets/images/0001/1.jpeg",
+        "api.bodyworks.akshatjaiswal.me/assets/images/0001/2.jpeg"
+      ],
+      "gifUrl": "api.bodyworks.akshatjaiswal.me/assets/gifs/0001.gif",
+      "videos": ["https://www.youtube.com/watch?v=-B9lsTWsJCo"],
+      "keywords": ["3/4 sit-up", "Abdominal exercise", "Rectus abdominis"]
+    }
+  ]
+}
+```
+
+## Error responses
+
+| Status | Message | Cause |
+|--------|---------|-------|
+| `400` | `"Offset must be a non-negative integer."` | Calculated offset (from `page` and `limit`) is negative |
+| `400` | `"Limit must be a positive integer."` | `limit` is zero, negative, or not an integer |
+| `500` | `"Failed to fetch exercises. Please try again later."` | Unexpected server error |
+
+<Note>
+  The rate limit for this endpoint is 20,000 requests per 15 minutes per IP address.
+</Note>

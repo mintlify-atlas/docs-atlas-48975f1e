@@ -1,0 +1,165 @@
+---
+title: Pagination
+description: All list endpoints return paginated results. Use the page and limit parameters to navigate large datasets.
+---
+
+## Overview
+
+All list endpoints in the Body Works API return a fixed page of results rather than the full dataset in one response. You control the page size with the `limit` parameter and navigate between pages with `page`.
+
+## Query parameters
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `page` | integer | `1` | The page number to return. Pages are 1-indexed. |
+| `limit` | integer | `10` | Number of records per page. |
+
+## Response structure
+
+Every list response includes pagination metadata alongside the data array.
+
+### Exercises, body parts, target muscles, equipments
+
+```json
+{
+  "totalExercises": 1500,
+  "totalPages": 150,
+  "count": 10,
+  "page": 1,
+  "limit": 10,
+  "data": [
+    { ... },
+    { ... }
+  ]
+}
+```
+
+### Routines
+
+```json
+{
+  "totalRoutines": 620,
+  "totalPages": 62,
+  "count": 10,
+  "offset": 0,
+  "limit": 10,
+  "data": [
+    { ... },
+    { ... }
+  ]
+}
+```
+
+<Note>
+  The routines response includes an `offset` field in addition to `page`. The `offset` value represents the zero-based starting index of the current page (e.g., page 3 with limit 10 returns `offset: 20`).
+</Note>
+
+### Response field reference
+
+| Field | Present in | Description |
+|---|---|---|
+| `totalExercises` | Exercises responses | Total number of exercises matching the current filters |
+| `totalRoutines` | Routines responses | Total number of routines matching the current filters |
+| `totalPages` | All | Total number of pages at the current `limit` |
+| `count` | All | Number of records returned in this page (may be less than `limit` on the last page) |
+| `page` | All | Current page number |
+| `offset` | Routines only | Zero-based index of the first record on this page |
+| `limit` | All | Records per page as requested |
+| `data` | All | Array of result objects |
+
+## Fetching a specific page
+
+```bash
+# First page, 20 results per page
+curl "https://api.bodyworks.akshatjaiswal.me/api/v1/exercises?page=1&limit=20"
+
+# Third page
+curl "https://api.bodyworks.akshatjaiswal.me/api/v1/exercises?page=3&limit=20"
+```
+
+## Iterating through all pages
+
+To retrieve all records across multiple pages, loop until `page` exceeds `totalPages`.
+
+<CodeGroup>
+
+```bash curl
+# Fetch page 1
+curl "https://api.bodyworks.akshatjaiswal.me/api/v1/exercises?page=1&limit=100"
+
+# Fetch page 2
+curl "https://api.bodyworks.akshatjaiswal.me/api/v1/exercises?page=2&limit=100"
+
+# Continue until page == totalPages
+```
+
+```javascript fetch
+async function fetchAllExercises() {
+  const baseUrl = 'https://api.bodyworks.akshatjaiswal.me/api/v1/exercises';
+  const limit = 100;
+  let page = 1;
+  let totalPages = null;
+  const allExercises = [];
+
+  do {
+    const params = new URLSearchParams({ page, limit });
+    const response = await fetch(`${baseUrl}?${params}`);
+    const data = await response.json();
+
+    allExercises.push(...data.data);
+    totalPages = data.totalPages;
+    page++;
+  } while (page <= totalPages);
+
+  return allExercises;
+}
+```
+
+```python Python
+import requests
+
+def fetch_all_exercises():
+    base_url = 'https://api.bodyworks.akshatjaiswal.me/api/v1/exercises'
+    limit = 100
+    page = 1
+    all_exercises = []
+
+    while True:
+        response = requests.get(base_url, params={'page': page, 'limit': limit})
+        data = response.json()
+
+        all_exercises.extend(data['data'])
+
+        if page >= data['totalPages']:
+            break
+
+        page += 1
+
+    return all_exercises
+```
+
+</CodeGroup>
+
+<Tip>
+  Use a larger `limit` (up to a few hundred) when iterating all pages to reduce the total number of requests. This is especially important for the `/routines` endpoint, which has a strict rate limit of 20 requests per 15-minute window.
+</Tip>
+
+## Pagination with filters
+
+Pagination parameters combine with any filter parameters. The `totalPages` and `count` values in the response reflect the filtered result set, not the full dataset.
+
+```bash
+# Page 2 of barbell chest exercises, 5 results per page
+curl "https://api.bodyworks.akshatjaiswal.me/api/v1/exercises?bodyPart=chest&equipment=barbell&page=2&limit=5"
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Filtering" icon="filter" href="/guides/filtering">
+    Combine pagination with filters to narrow large result sets
+  </Card>
+  <Card title="Rate limiting" icon="gauge" href="/guides/rate-limiting">
+    Understand request limits before iterating through all pages
+  </Card>
+</CardGroup>

@@ -1,0 +1,123 @@
+---
+title: Get exercise
+description: Retrieve a single exercise by its ID.
+api: GET https://api.bodyworks.akshatjaiswal.me/api/v1/exercises/{id}
+---
+
+Returns the full detail of a single exercise identified by its ID.
+
+<Tip>
+  IDs are internally zero-padded to four characters. You can pass a short ID such as `1` and the API will resolve it to `0001`.
+</Tip>
+
+## Path parameters
+
+<ParamField path="id" type="string" required>
+  The exercise ID. Accepts 1–4 digit numeric strings. Values shorter than four digits are left-padded with zeros (e.g. `1` → `0001`, `42` → `0042`).
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="object" required>
+  The exercise object.
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="string" required>
+      Four-character zero-padded identifier, e.g. `"0001"`.
+    </ResponseField>
+
+    <ResponseField name="name" type="string" required>
+      Lowercase canonical name of the exercise, e.g. `"3/4 sit-up"`.
+    </ResponseField>
+
+    <ResponseField name="title" type="string" required>
+      Display name of the exercise, e.g. `"3/4 Sit-Up"`.
+    </ResponseField>
+
+    <ResponseField name="target" type="string" required>
+      Primary target muscle group, e.g. `"abs"`.
+    </ResponseField>
+
+    <ResponseField name="muscles worked" type="string" required>
+      Markdown-formatted list of muscles engaged during the exercise.
+    </ResponseField>
+
+    <ResponseField name="bodyPart" type="string" required>
+      Body part category, e.g. `"waist"`.
+    </ResponseField>
+
+    <ResponseField name="equipment" type="string" required>
+      Equipment required, e.g. `"body weight"`. Returns `"body weight"` for exercises with no equipment.
+    </ResponseField>
+
+    <ResponseField name="blog" type="string" required>
+      Markdown-formatted instructional content covering exercise description, form, benefits, and tips.
+    </ResponseField>
+
+    <ResponseField name="images" type="string[]" required>
+      URLs of static demonstration images.
+    </ResponseField>
+
+    <ResponseField name="gifUrl" type="string" required>
+      URL of the animated GIF demonstrating the exercise movement.
+    </ResponseField>
+
+    <ResponseField name="videos" type="string[]" required>
+      YouTube video URLs demonstrating the exercise.
+    </ResponseField>
+
+    <ResponseField name="keywords" type="string[]" required>
+      Search keywords associated with the exercise.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.bodyworks.akshatjaiswal.me/api/v1/exercises/0001"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  'https://api.bodyworks.akshatjaiswal.me/api/v1/exercises/0001'
+);
+const data = await response.json();
+console.log(data);
+```
+
+</CodeGroup>
+
+**Example response:**
+
+```json
+{
+  "data": {
+    "id": "0001",
+    "name": "3/4 sit-up",
+    "title": "3/4 Sit-Up",
+    "target": "abs",
+    "muscles worked": "- Rectus abdominis (six-pack muscles)\n- Hip flexors\n- Lower back muscles\n",
+    "bodyPart": "waist",
+    "equipment": "body weight",
+    "blog": "# 3/4 Sit-Up\n\n## Description\n...",
+    "images": [
+      "api.bodyworks.akshatjaiswal.me/assets/images/0001/1.jpeg",
+      "api.bodyworks.akshatjaiswal.me/assets/images/0001/2.jpeg"
+    ],
+    "gifUrl": "api.bodyworks.akshatjaiswal.me/assets/gifs/0001.gif",
+    "videos": ["https://www.youtube.com/watch?v=-B9lsTWsJCo"],
+    "keywords": ["3/4 sit-up", "Abdominal exercise", "Rectus abdominis"]
+  }
+}
+```
+
+## Error responses
+
+| Status | Message | Cause |
+|--------|---------|-------|
+| `400` | `"ExerciseId not found."` | The `id` path parameter was not provided |
+| `404` | `"Exercise not found."` | No exercise exists for the given ID |
+| `500` | `"Failed to fetch the exercise. Please try again later."` | Unexpected server error |

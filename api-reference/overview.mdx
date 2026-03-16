@@ -1,0 +1,110 @@
+---
+title: API Reference
+description: Complete reference for all Body Works API endpoints, including request parameters, response schemas, and error codes.
+---
+
+The Body Works API is a REST API that returns JSON. All endpoints use the `GET` method — no authentication is required.
+
+**Base URL:** `https://api.bodyworks.akshatjaiswal.me/api/v1`
+
+**Current version:** `v1`
+
+## Authentication
+
+The Body Works API requires no authentication. You can make requests directly from any HTTP client, browser, or server without an API key or token.
+
+<Info>
+  All endpoints are read-only. The public API does not expose any write operations.
+</Info>
+
+## Response format
+
+All responses are returned as `application/json`. List endpoints wrap results in a pagination envelope; single-resource endpoints return a `data` object.
+
+**List response structure:**
+
+```json
+{
+  "totalExercises": 1500,
+  "totalPages": 150,
+  "count": 10,
+  "page": 1,
+  "limit": 10,
+  "data": [ ... ]
+}
+```
+
+**Single-resource response structure:**
+
+```json
+{
+  "data": { ... }
+}
+```
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/exercises` | List and filter exercises with pagination |
+| `GET` | `/exercises/:id` | Get a single exercise by ID |
+| `GET` | `/bodyParts` | List all available body parts |
+| `GET` | `/targetMuscles` | List all target muscle groups |
+| `GET` | `/equipments` | List all equipment types |
+| `GET` | `/routines` | List and filter workout routines with pagination |
+| `GET` | `/routines/:id` | Get a single workout routine by ID |
+| `GET` | `/routines/filters` | Get all available routine filter values |
+
+## Rate limiting
+
+All endpoints are protected by a general rate limiter.
+
+| Endpoint group | Limit |
+|----------------|-------|
+| Exercises | 20,000 requests per 15 minutes per IP |
+
+<Warning>
+  Exceeding the rate limit returns a `429 Too Many Requests` response. Implement exponential backoff in production clients.
+</Warning>
+
+## Error codes
+
+The API uses standard HTTP status codes. Error responses always include a `message` field describing the problem.
+
+| Status | Meaning | When it occurs |
+|--------|---------|----------------|
+| `400` | Bad Request | Invalid or missing parameter (e.g. negative offset, non-integer limit, missing ID) |
+| `404` | Not Found | The requested resource does not exist |
+| `429` | Too Many Requests | Rate limit exceeded |
+| `500` | Internal Server Error | Unexpected server-side failure |
+
+**400 examples:**
+
+```json
+{ "message": "Offset must be a non-negative integer." }
+{ "message": "Limit must be a positive integer." }
+{ "message": "ExerciseId not found." }
+```
+
+**404 example:**
+
+```json
+{ "message": "Exercise not found." }
+```
+
+**500 example:**
+
+```json
+{ "message": "Failed to fetch exercises. Please try again later." }
+```
+
+## Resources
+
+<CardGroup cols={2}>
+  <Card title="List exercises" icon="list" href="/api-reference/exercises/list">
+    Paginate and filter the full exercise catalogue
+  </Card>
+  <Card title="Get exercise" icon="dumbbell" href="/api-reference/exercises/get">
+    Fetch a single exercise by its ID
+  </Card>
+</CardGroup>

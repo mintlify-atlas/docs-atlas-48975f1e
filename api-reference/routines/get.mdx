@@ -1,0 +1,176 @@
+---
+title: 'Get routine'
+description: 'Retrieve a single workout routine by its numeric ID.'
+api: 'GET https://api.bodyworks.akshatjaiswal.me/api/v1/routines/{id}'
+---
+
+## Path parameters
+
+<ParamField path="id" type="integer" required>
+  The numeric ID of the routine to retrieve.
+
+  Example: `1`
+</ParamField>
+
+## Response
+
+<ResponseField name="data" type="object">
+  The routine object.
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="integer">
+      Numeric identifier of the routine.
+    </ResponseField>
+
+    <ResponseField name="category" type="string[]">
+      Tags describing the routine. Examples: `Workouts For Men`, `Muscle Building`, `Full Body`, `Bodyweight`, `At Home`.
+    </ResponseField>
+
+    <ResponseField name="routine" type="object">
+      The full routine content.
+
+      <Expandable title="properties">
+        <ResponseField name="routine_title" type="string">
+          Display title of the routine.
+        </ResponseField>
+
+        <ResponseField name="routine_description" type="string">
+          Long-form description of the routine.
+        </ResponseField>
+
+        <ResponseField name="routine_imageUrl" type="string">
+          URL of the routine cover image.
+        </ResponseField>
+
+        <ResponseField name="workout_summary" type="object">
+          Key training metadata for the routine. Object keys contain spaces.
+
+          <Expandable title="properties">
+            <ResponseField name="Main Goal" type="string">
+              Primary training objective. Example: `Build Muscle`.
+            </ResponseField>
+
+            <ResponseField name="Workout Type" type="string">
+              Training structure. Example: `Full Body`.
+            </ResponseField>
+
+            <ResponseField name="Training Level" type="string">
+              Required experience level. Example: `Beginner`.
+            </ResponseField>
+
+            <ResponseField name="Program Duration" type="string">
+              Length of the program. Example: `4 weeks`.
+            </ResponseField>
+
+            <ResponseField name="Days Per Week" type="string">
+              Number of training sessions per week. Example: `4`.
+            </ResponseField>
+
+            <ResponseField name="Time Per Workout" type="string">
+              Estimated duration per session. Example: `30-60 minutes`. May be `null`.
+            </ResponseField>
+
+            <ResponseField name="Equipment Required" type="string">
+              Equipment needed. Example: `Bodyweight`.
+            </ResponseField>
+
+            <ResponseField name="Target Gender" type="string">
+              Intended audience. Example: `Male & Female`.
+            </ResponseField>
+          </Expandable>
+        </ResponseField>
+
+        <ResponseField name="workout_plan" type="array">
+          Ordered list of workout blocks that make up the program.
+
+          <Expandable title="properties">
+            <ResponseField name="heading" type="string">
+              Label for this block. Example: `Complex 1`.
+            </ResponseField>
+
+            <ResponseField name="day_plan" type="string">
+              HTML table markup containing the exercises, sets, reps, and rest periods for this block.
+            </ResponseField>
+          </Expandable>
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines/1"
+```
+
+</CodeGroup>
+
+<ResponseExample>
+
+```json 200
+{
+  "data": {
+    "category": [
+      "Workouts For Men",
+      "Muscle Building",
+      "Full Body",
+      "Bodyweight",
+      "At Home"
+    ],
+    "routine": {
+      "routine_title": "Body Like A God: A Complete Bodyweight Muscle Building Plan",
+      "routine_description": "No equipment or gym? No problem. Build muscle at home with this classic bodyweight training system.",
+      "routine_imageUrl": "api.bodyworks.akshatjaiswal.me/assets/routine/1.webp",
+      "workout_summary": {
+        "Main Goal": "Build Muscle",
+        "Workout Type": "Full Body",
+        "Training Level": "Beginner",
+        "Program Duration": "4 weeks",
+        "Days Per Week": "4",
+        "Time Per Workout": "30-60 minutes",
+        "Equipment Required": "Bodyweight",
+        "Target Gender": "Male & Female"
+      },
+      "workout_plan": [
+        {
+          "heading": "Complex 1",
+          "day_plan": "<table>...</table>"
+        }
+      ]
+    },
+    "id": 1
+  }
+}
+```
+
+```json 400
+{
+  "message": "RoutineId not provided."
+}
+```
+
+```json 404
+{
+  "message": "Routine not found."
+}
+```
+
+```json 500
+{
+  "message": "Unable to get the routine with id: 1. Please try again later."
+}
+```
+
+</ResponseExample>
+
+## Error responses
+
+| Status | Message | Cause |
+|--------|---------|-------|
+| `400` | `RoutineId not provided.` | The `id` path parameter is missing. |
+| `404` | `Routine not found.` | No routine exists with the given ID. |
+| `500` | `Unable to get the routine with id: <id>. Please try again later.` | Unexpected server error. |

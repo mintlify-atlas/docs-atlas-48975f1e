@@ -1,0 +1,109 @@
+---
+title: 'List Body Parts'
+description: 'Returns all body part categories available in the Body Works API. Use these values to filter exercises by body part.'
+api: 'GET https://api.bodyworks.akshatjaiswal.me/api/v1/bodyParts'
+---
+
+Returns all body part categories used to classify exercises. The `bodyPart` values from this response are the valid inputs for filtering exercises in the exercises endpoint.
+
+<Tip>
+  Fetch this endpoint once and cache the results. Body part categories change infrequently, so there is no need to request them on every page load.
+</Tip>
+
+## Request
+
+This endpoint takes no parameters.
+
+## Response
+
+<ResponseField name="totalBodyParts" type="number" required>
+  Total number of body part categories in the database.
+</ResponseField>
+
+<ResponseField name="data" type="object[]" required>
+  Array of body part category objects.
+
+  <Expandable title="properties">
+    <ResponseField name="bodyPart" type="string" required>
+      Name of the body part category. Use this value as the `bodyPart` filter when querying the exercises endpoint.
+    </ResponseField>
+
+    <ResponseField name="imageUrl" type="string" required>
+      URL of the representative image for this body part category.
+    </ResponseField>
+
+    <ResponseField name="exerciseCount" type="number" required>
+      Number of exercises associated with this body part category.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  Pass the `bodyPart` string (for example, `"waist"` or `"upper legs"`) directly as the filter value when requesting exercises. Values are lowercase and may contain spaces.
+</Note>
+
+## Rate limits
+
+This endpoint uses the general rate limiter: **20,000 requests per 15 minutes** per IP address.
+
+## Known body parts
+
+The following 10 body part categories are available: `back`, `cardio`, `chest`, `lower arms`, `lower legs`, `neck`, `shoulders`, `upper arms`, `upper legs`, `waist`.
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url https://api.bodyworks.akshatjaiswal.me/api/v1/bodyParts
+```
+
+```javascript JavaScript
+const response = await fetch(
+  'https://api.bodyworks.akshatjaiswal.me/api/v1/bodyParts'
+);
+const data = await response.json();
+console.log(data.totalBodyParts, data.data);
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    'https://api.bodyworks.akshatjaiswal.me/api/v1/bodyParts'
+)
+data = response.json()
+print(data['totalBodyParts'], data['data'])
+```
+
+</CodeGroup>
+
+## Example response
+
+```json 200
+{
+  "totalBodyParts": 10,
+  "data": [
+    {
+      "imageUrl": "localhost:8000/assets/category-images/bodypart-images/waist.webp",
+      "bodyPart": "waist",
+      "exerciseCount": 163
+    },
+    {
+      "imageUrl": "localhost:8000/assets/category-images/bodypart-images/upper-legs.webp",
+      "bodyPart": "upper legs",
+      "exerciseCount": 221
+    },
+    {
+      "imageUrl": "localhost:8000/assets/category-images/bodypart-images/chest.webp",
+      "bodyPart": "chest",
+      "exerciseCount": 157
+    }
+  ]
+}
+```
+
+```json 500
+{
+  "message": "Failed to fetch body parts. Please try again later."
+}
+```

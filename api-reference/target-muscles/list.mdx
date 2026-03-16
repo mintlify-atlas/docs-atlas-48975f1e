@@ -1,0 +1,100 @@
+---
+title: 'List Target Muscles'
+description: 'Returns all target muscle categories available in the Body Works API. Use these values to filter exercises by target muscle.'
+api: 'GET https://api.bodyworks.akshatjaiswal.me/api/v1/targetMuscles'
+---
+
+Returns all target muscle categories used to classify exercises. The `targetMuscle` values from this response are the valid inputs for filtering exercises by target muscle in the exercises endpoint.
+
+<Tip>
+  Fetch this endpoint once and cache the results. Target muscle categories change infrequently, so there is no need to request them on every page load.
+</Tip>
+
+## Request
+
+This endpoint takes no parameters.
+
+## Response
+
+<ResponseField name="totalTargetMuscles" type="number" required>
+  Total number of target muscle categories in the database.
+</ResponseField>
+
+<ResponseField name="data" type="object[]" required>
+  Array of target muscle category objects.
+
+  <Expandable title="properties">
+    <ResponseField name="targetMuscle" type="string" required>
+      Name of the target muscle category. Use this value as the `target` filter when querying the exercises endpoint.
+    </ResponseField>
+
+    <ResponseField name="imageUrl" type="string" required>
+      URL of the representative image for this target muscle category.
+    </ResponseField>
+
+    <ResponseField name="exerciseCount" type="number" required>
+      Number of exercises that target this muscle.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+  Pass the `targetMuscle` string (for example, `"abs"` or `"glutes"`) directly as the `target` filter value when requesting exercises. Values are lowercase.
+</Note>
+
+## Rate limits
+
+This endpoint uses the general rate limiter: **20,000 requests per 15 minutes** per IP address.
+
+<CodeGroup>
+
+```bash cURL
+curl --request GET \
+  --url https://api.bodyworks.akshatjaiswal.me/api/v1/targetMuscles
+```
+
+```javascript JavaScript
+const response = await fetch(
+  'https://api.bodyworks.akshatjaiswal.me/api/v1/targetMuscles'
+);
+const data = await response.json();
+console.log(data.totalTargetMuscles, data.data);
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    'https://api.bodyworks.akshatjaiswal.me/api/v1/targetMuscles'
+)
+data = response.json()
+print(data['totalTargetMuscles'], data['data'])
+```
+
+</CodeGroup>
+
+## Example response
+
+```json 200
+{
+  "totalTargetMuscles": 19,
+  "data": [
+    {
+      "imageUrl": "localhost:8000/assets/category-images/target-muscle-images/abs.webp",
+      "targetMuscle": "abs",
+      "exerciseCount": 170
+    },
+    {
+      "imageUrl": "localhost:8000/assets/category-images/target-muscle-images/glutes.webp",
+      "targetMuscle": "glutes",
+      "exerciseCount": 277
+    }
+  ]
+}
+```
+
+```json 500
+{
+  "message": "Failed to fetch target muscles. Please try again later."
+}
+```

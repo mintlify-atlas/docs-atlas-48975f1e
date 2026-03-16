@@ -1,0 +1,152 @@
+---
+title: 'Get routine filters'
+description: 'Retrieve all distinct values for a given routine filter, including counts and images where available.'
+api: 'GET https://api.bodyworks.akshatjaiswal.me/api/v1/routines/filters'
+---
+
+Use this endpoint to discover the valid values for each filter dimension before calling [List Routines](/api-reference/routines/list). Each response includes the number of routines that match each value, making it easy to build filter UIs.
+
+## Query parameters
+
+<ParamField query="filter" type="string" required>
+  The filter dimension to retrieve values for. Must be one of the 8 valid values listed below.
+
+  | Value | Description | Includes `imageUrl` |
+  |-------|-------------|---------------------|
+  | `category` | Routine category tags (e.g. `Workouts For Men`, `Muscle Building`) | Yes |
+  | `main_goal` | Primary training objective (e.g. `Build Muscle`, `Lose Fat`) | Yes |
+  | `workout_type` | Program structure (e.g. `Full Body`, `Split`) | Yes |
+  | `level` | Required experience level (e.g. `Beginner`, `Intermediate`, `Advanced`) | Yes |
+  | `equipment` | Required equipment (e.g. `Bodyweight`, `Barbell`) | Yes |
+  | `gender` | Target gender (e.g. `Male & Female`) | Yes |
+  | `duration` | Program length (e.g. `4 weeks`, `8 weeks`) | No |
+  | `days_per_week` | Sessions per week (e.g. `3`, `4`, `6`) | No |
+</ParamField>
+
+## Response
+
+<ResponseField name="totalRoutinesFilter" type="integer">
+  Total number of distinct values for the requested filter. Present for filters that include `imageUrl`.
+</ResponseField>
+
+<ResponseField name="count" type="integer">
+  Number of filter values returned in this response. Present for filters that include `imageUrl`.
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  An object with a single key matching the requested `filter` value. The key contains an array of filter items.
+
+  <Expandable title="properties">
+    <ResponseField name="[filter]" type="array">
+      Array of distinct values for the requested filter dimension. The key name matches the `filter` query parameter (e.g. `level`, `category`, `days_per_week`).
+
+      <Expandable title="item properties">
+        <ResponseField name="title" type="string">
+          The filter value. Pass this directly to the matching query parameter on [List Routines](/api-reference/routines/list).
+        </ResponseField>
+
+        <ResponseField name="nRoutines" type="integer">
+          Number of routines that have this filter value.
+        </ResponseField>
+
+        <ResponseField name="imageUrl" type="string">
+          URL of a representative image for this filter value. Present for `category`, `main_goal`, `workout_type`, `level`, `equipment`, and `gender`. Not present for `duration` and `days_per_week`.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Examples
+
+<CodeGroup>
+
+```bash filter=level
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines/filters?filter=level"
+```
+
+```bash filter=category
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines/filters?filter=category"
+```
+
+```bash filter=days_per_week
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines/filters?filter=days_per_week"
+```
+
+```bash filter=duration
+curl -X GET \
+  "https://api.bodyworks.akshatjaiswal.me/api/v1/routines/filters?filter=duration"
+```
+
+</CodeGroup>
+
+<ResponseExample>
+
+```json 200 — filter=level
+{
+  "totalRoutinesFilter": 3,
+  "count": 3,
+  "data": {
+    "level": [
+      { "imageUrl": "https://api.bodyworks.akshatjaiswal.me/assets/filters/beginner.webp", "nRoutines": 234, "title": "Beginner" },
+      { "imageUrl": "https://api.bodyworks.akshatjaiswal.me/assets/filters/intermediate.webp", "nRoutines": 189, "title": "Intermediate" },
+      { "imageUrl": "https://api.bodyworks.akshatjaiswal.me/assets/filters/advanced.webp", "nRoutines": 181, "title": "Advanced" }
+    ]
+  }
+}
+```
+
+```json 200 — filter=category
+{
+  "totalRoutinesFilter": 12,
+  "count": 12,
+  "data": {
+    "category": [
+      { "imageUrl": "https://api.bodyworks.akshatjaiswal.me/assets/filters/men.webp", "nRoutines": 300, "title": "Workouts For Men" },
+      { "imageUrl": "https://api.bodyworks.akshatjaiswal.me/assets/filters/muscle.webp", "nRoutines": 200, "title": "Muscle Building" }
+    ]
+  }
+}
+```
+
+```json 200 — filter=days_per_week
+{
+  "data": {
+    "days_per_week": [
+      { "nRoutines": 50, "title": "3" },
+      { "nRoutines": 80, "title": "4" }
+    ]
+  }
+}
+```
+
+```json 400 — missing filter
+{
+  "message": "Filter parameter is required."
+}
+```
+
+```json 400 — invalid filter
+{
+  "message": "Invalid filter. Valid filters are: category, days_per_week, duration, equipment, gender, level, main_goal, workout_type"
+}
+```
+
+```json 500
+{
+  "message": "Unable to get routine categories. Please try again later."
+}
+```
+
+</ResponseExample>
+
+## Error responses
+
+| Status | Message | Cause |
+|--------|---------|-------|
+| `400` | `Filter parameter is required.` | The `filter` query parameter was not provided. |
+| `400` | `Invalid filter. Valid filters are: category, days_per_week, duration, equipment, gender, level, main_goal, workout_type` | The `filter` value is not one of the 8 accepted values. |
+| `500` | `Unable to get routine categories. Please try again later.` | Unexpected server error. |

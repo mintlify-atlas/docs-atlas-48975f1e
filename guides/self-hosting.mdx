@@ -1,0 +1,152 @@
+---
+title: Self-hosting
+description: Run your own instance of the Body Works API using Docker or Node.js directly.
+---
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed:
+
+- **Node.js** v18 or later
+- **npm** v9 or later
+- **MongoDB** instance (local or hosted, e.g. MongoDB Atlas)
+- **Docker** and **Docker Compose** (for containerised deployment)
+
+## Local setup
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/Akshat-Jaiswal-8/body-works-api.git
+    cd body-works-api
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+
+  <Step title="Configure environment variables">
+    Copy the example file and fill in your values:
+
+    ```bash
+    cp .env.example .env
+    ```
+
+    Then edit `.env` with your configuration. See the [environment variable reference](#environment-variables) below for details.
+  </Step>
+
+  <Step title="Generate the Prisma client">
+    The API uses Prisma ORM to connect to MongoDB. Generate the client before starting the server:
+
+    ```bash
+    npx prisma generate
+    ```
+  </Step>
+
+  <Step title="Start the server">
+    ```bash
+    npm start
+    ```
+
+    This runs `nodemon server.js`. The server starts on the port defined in your `.env` file (default: `8000`).
+
+    Verify the server is running:
+
+    ```bash
+    curl http://localhost:8000/health
+    ```
+
+    A successful response confirms the API is ready.
+  </Step>
+</Steps>
+
+## Environment variables
+
+All configuration is provided through environment variables. Create a `.env` file in the project root:
+
+```bash .env
+DATABASE_URL=<mongo database url>
+PORT=<port number>
+NODE_ENV=<environment>
+ALLOWED_ORIGINS=<comma separated list of allowed origins>
+```
+
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | Yes | MongoDB connection string. Example: `mongodb+srv://user:pass@cluster.mongodb.net/bodyworks` |
+| `PORT` | No | Port the HTTP server listens on. Defaults to `8000`. |
+| `NODE_ENV` | No | Set to `production` to enforce origin restrictions. Defaults to `development`, which allows all CORS origins. |
+| `ALLOWED_ORIGINS` | Production only | Comma-separated list of origins permitted to make cross-origin requests. Example: `https://myapp.com,https://admin.myapp.com` |
+
+<Note>
+  In development mode (`NODE_ENV=development`), all CORS origins are permitted. Always set `NODE_ENV=production` and configure `ALLOWED_ORIGINS` when exposing the API publicly.
+</Note>
+
+## Docker deployment
+
+The repository includes a `Dockerfile` and `docker-compose.yml` for containerised deployment.
+
+<Steps>
+  <Step title="Configure environment variables">
+    Create a `.env` file in the project root with your configuration (see [environment variables](#environment-variables) above). Docker Compose reads this file automatically.
+  </Step>
+
+  <Step title="Build and start the containers">
+    ```bash
+    docker compose up --build
+    ```
+
+    This builds the application image and starts the service. The API will be available on the port defined in your `.env` file.
+  </Step>
+
+  <Step title="Run in detached mode (optional)">
+    To run the containers in the background:
+
+    ```bash
+    docker compose up --build -d
+    ```
+
+    View logs with:
+
+    ```bash
+    docker compose logs -f
+    ```
+  </Step>
+
+  <Step title="Verify the deployment">
+    ```bash
+    curl http://localhost:8000/health
+    ```
+  </Step>
+</Steps>
+
+## Static assets
+
+The API serves static files (exercise images, GIFs, and other media) from the `public/assets/` directory. When deploying, ensure this directory is present and populated.
+
+- **Local setup**: The directory is included in the repository clone.
+- **Docker**: The `Dockerfile` copies the project files, including `public/assets/`, into the image. If you are mounting a volume, ensure the host path contains the assets.
+
+## Health check
+
+The API exposes a health check endpoint you can use to verify the service is running:
+
+```bash
+GET /health
+```
+
+A successful response indicates the server is up and able to accept requests. Use this endpoint with Docker health checks, load balancer probes, or uptime monitoring.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="lock-open" href="/guides/authentication">
+    Understand CORS configuration and how to control allowed origins
+  </Card>
+  <Card title="Rate limiting" icon="gauge" href="/guides/rate-limiting">
+    Configure and understand the rate limits applied to each endpoint
+  </Card>
+</CardGroup>

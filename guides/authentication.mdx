@@ -1,0 +1,85 @@
+---
+title: Authentication
+description: The Body Works API is fully public. No API key or token is required to make requests.
+---
+
+## No authentication required
+
+The Body Works API is an open, read-only API. You do not need to register, obtain an API key, or include any authorization headers to make requests.
+
+Simply send a `GET` request to any endpoint:
+
+```bash
+curl https://api.bodyworks.akshatjaiswal.me/api/v1/exercises
+```
+
+<Info>
+  All endpoints are read-only GET requests. The API does not expose any endpoints that create, update, or delete data.
+</Info>
+
+## CORS configuration
+
+The API supports cross-origin resource sharing (CORS), which means you can make requests directly from browser-based applications using `fetch` or `XMLHttpRequest`.
+
+CORS behavior differs between environments:
+
+| Environment | Allowed origins |
+|---|---|
+| Development (`NODE_ENV=development`) | All origins (`*`) |
+| Production | Origins listed in the `ALLOWED_ORIGINS` environment variable |
+
+If you are consuming the hosted API at `https://api.bodyworks.akshatjaiswal.me`, your origin must be permitted by the server operator. For self-hosted deployments, you control the `ALLOWED_ORIGINS` value yourself.
+
+<Note>
+  If you are running a local development environment or testing with tools like curl or Postman, CORS restrictions do not apply — these are browser-only enforcements.
+</Note>
+
+### Setting an Origin header
+
+When making requests from a browser, the browser sets the `Origin` header automatically. If you need to test CORS behavior manually:
+
+```bash
+curl -H "Origin: https://yourapp.example.com" \
+  https://api.bodyworks.akshatjaiswal.me/api/v1/exercises
+```
+
+If your origin is not permitted, the response will lack the `Access-Control-Allow-Origin` header and the browser will block the response.
+
+## Making requests
+
+All requests use standard HTTP GET. No special headers are required.
+
+<CodeGroup>
+
+```bash curl
+curl https://api.bodyworks.akshatjaiswal.me/api/v1/exercises
+```
+
+```javascript fetch
+const response = await fetch(
+  'https://api.bodyworks.akshatjaiswal.me/api/v1/exercises'
+);
+const data = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    'https://api.bodyworks.akshatjaiswal.me/api/v1/exercises'
+)
+data = response.json()
+```
+
+</CodeGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Rate limiting" icon="gauge" href="/guides/rate-limiting">
+    Understand per-endpoint request limits and how to handle 429 responses
+  </Card>
+  <Card title="Filtering" icon="filter" href="/guides/filtering">
+    Learn how to filter exercises and routines with query parameters
+  </Card>
+</CardGroup>
