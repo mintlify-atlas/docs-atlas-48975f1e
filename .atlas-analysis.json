@@ -1,0 +1,74 @@
+{
+  "projectType": "api-service",
+  "projectName": "Body Works API",
+  "projectDescription": "A RESTful API built with Express.js and MongoDB that provides comprehensive fitness data including exercises, body parts, target muscles, equipment, and workout routines.",
+  "theme": "sequoia",
+  "primaryColor": "#E05A2B",
+  "lightColor": "#F5A07A",
+  "darkColor": "#B03A10",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/authentication", "guides/rate-limiting", "guides/filtering", "guides/pagination", "guides/self-hosting"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api-reference/overview"]
+          },
+          {
+            "group": "Exercises",
+            "pages": ["api-reference/exercises/list", "api-reference/exercises/get"]
+          },
+          {
+            "group": "Body Parts",
+            "pages": ["api-reference/body-parts/list"]
+          },
+          {
+            "group": "Target Muscles",
+            "pages": ["api-reference/target-muscles/list"]
+          },
+          {
+            "group": "Equipments",
+            "pages": ["api-reference/equipments/list"]
+          },
+          {
+            "group": "Routines",
+            "pages": ["api-reference/routines/list", "api-reference/routines/get", "api-reference/routines/filters"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Exercise database with 1500+ exercises filterable by body part, target muscle, and equipment",
+    "Detailed exercise data including images, GIFs, instructional blog content, and YouTube videos",
+    "Workout routine library with 600+ routines filterable by goal, type, level, and more",
+    "Category metadata endpoints for body parts, target muscles, and equipment",
+    "Rate limiting with separate tiers for general and strict endpoints",
+    "Dockerized deployment with MongoDB (via Prisma) as the backing database"
+  ],
+  "publicApiSurface": [
+    "GET /api/v1/exercises",
+    "GET /api/v1/exercises/:id",
+    "GET /api/v1/bodyParts",
+    "GET /api/v1/targetMuscles",
+    "GET /api/v1/equipments",
+    "GET /api/v1/routines",
+    "GET /api/v1/routines/:id",
+    "GET /api/v1/routines/filters",
+    "GET /health"
+  ]
+}
